@@ -1,12 +1,15 @@
 import { useEffect } from 'react';
 
 const BASE_URL = 'https://gt-clothinghub.vercel.app';
+const DEFAULT_OG_IMAGE = 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=1200&auto=format&fit=crop&q=80';
+
+const isHttpUrl = (value) => typeof value === 'string' && /^https?:\/\//i.test(value.trim());
 
 export default function SEO({ title, description, keywords, image, path, schema }) {
   useEffect(() => {
     const defaultTitle = 'GT CLOTHING HUB | Modern Streetwear & Graphic T-Shirts';
     const defaultDesc = 'Discover premium 240 GSM heavyweight streetwear, graphic drop t-shirts, oversized boxy tees, and everyday staples. Crafted in India.';
-    const defaultImage = `${BASE_URL}/og-image.jpg`;
+    const resolvedImage = isHttpUrl(image) ? image.trim() : DEFAULT_OG_IMAGE;
     
     // Page Title
     const formattedTitle = title
@@ -44,35 +47,39 @@ export default function SEO({ title, description, keywords, image, path, schema 
 
     // OpenGraph Meta
     setMeta('property', 'og:site_name', 'GT CLOTHING HUB');
+    setMeta('property', 'og:locale', 'en_IN');
     setMeta('property', 'og:title', formattedTitle);
     setMeta('property', 'og:description', description || defaultDesc);
     setMeta('property', 'og:url', canonicalUrl);
     setMeta('property', 'og:type', schema ? 'product' : 'website');
-    setMeta('property', 'og:image', image || defaultImage);
+    setMeta('property', 'og:image', resolvedImage);
+    setMeta('property', 'og:image:alt', formattedTitle);
 
     // Twitter Cards
     setMeta('name', 'twitter:card', 'summary_large_image');
     setMeta('name', 'twitter:title', formattedTitle);
     setMeta('name', 'twitter:description', description || defaultDesc);
-    setMeta('name', 'twitter:image', image || defaultImage);
+    setMeta('name', 'twitter:image', resolvedImage);
+    setMeta('name', 'twitter:image:alt', formattedTitle);
 
     // JSON-LD Structured Data
     let scriptTag = document.querySelector('script[type="application/ld+json"]');
+    if (!scriptTag) {
+      scriptTag = document.createElement('script');
+      scriptTag.setAttribute('type', 'application/ld+json');
+      document.head.appendChild(scriptTag);
+    }
+
     if (schema) {
-      if (!scriptTag) {
-        scriptTag = document.createElement('script');
-        scriptTag.setAttribute('type', 'application/ld+json');
-        document.head.appendChild(scriptTag);
-      }
       scriptTag.textContent = JSON.stringify(schema);
-    } else if (scriptTag) {
-      // Provide Organization / WebSite default schema
+    } else {
+      // Provide Organization default schema
       scriptTag.textContent = JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'Organization',
         name: 'GT CLOTHING HUB',
         url: BASE_URL,
-        logo: `${BASE_URL}/logo.png`,
+        image: DEFAULT_OG_IMAGE,
         sameAs: ['https://github.com/Code-With-Govind'],
       });
     }

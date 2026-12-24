@@ -1,0 +1,29 @@
+# GT Clothing Hub
+
+> GT Clothing Hub is an Indian print-on-demand streetwear e-commerce store specializing in 240 GSM heavyweight super-combed cotton oversized drop-shoulder t-shirts, regular-fit t-shirts, and minimalist graphic apparel.
+
+Every garment is printed on demand in India upon order placement with pan-India courier delivery. Customers can pay via Razorpay (UPI, Credit/Debit Cards, Net Banking) or Cash on Delivery (COD) on eligible pincodes. Returns are accepted within 7 days of delivery for defective or damaged items.
+
+## Storefront Pages
+
+- [Home](https://gt-clothinghub.vercel.app/): Main storefront featuring streetwear drops, new arrivals, and brand overview.
+- [Shop Catalog](https://gt-clothinghub.vercel.app/shop): Browse all t-shirts with filters for regular/oversized fit, plain/printed styles, category, size (XS–3XL), and price.
+- [Categories](https://gt-clothinghub.vercel.app/categories): Browse GT Clothing Hub apparel collections by category.
+- [Size Guide](https://gt-clothinghub.vercel.app/size-guide): Sizing measurements for oversized drop-shoulder and regular-fit t-shirts.
+- [Order Tracking](https://gt-clothinghub.vercel.app/order-tracking): Track order fulfillment and live courier shipping status.
+- [About](https://gt-clothinghub.vercel.app/about): Brand ethos, 240 GSM cotton quality standard, and sustainable print-on-demand fulfillment.
+- [Contact](https://gt-clothinghub.vercel.app/contact): Customer support channels and studio details.
+- [FAQ](https://gt-clothinghub.vercel.app/faq): Answers about fulfillment times, fabric GSM, payment methods, and returns.
+
+## Store Policies
+
+- [Shipping & Delivery Policy](https://gt-clothinghub.vercel.app/shipping-policy): 1–2 business days printing, 1 day quality inspection, and 2–4 business days pan-India delivery.
+- [Return & Refund Policy](https://gt-clothinghub.vercel.app/return-policy): 7-day return window for defective or damaged products with original tags intact.
+- [Privacy Policy](https://gt-clothinghub.vercel.app/privacy-policy): Customer privacy and data handling terms.
+- [Terms & Conditions](https://gt-clothinghub.vercel.app/terms): Store terms and conditions.
+
+## Sitemaps & Live Catalog
+
+- [Dynamic XML Sitemap](https://gt-clothinghub.vercel.app/api/sitemap.xml): Live XML sitemap including all active product URLs (`/product/:slug`) and images.
+- [Static XML Sitemap](https://gt-clothinghub.vercel.app/sitemap.xml): Core static storefront pages sitemap.
+- [Live llms.txt (Full Catalog)](https://gt-clothinghub.vercel.app/api/llms.txt): Dynamically generated overview including current active categories and products.

@@ -59,6 +59,11 @@ app.use(express.urlencoded({ extended: true }));
 // Mount Health Check Endpoint
 app.use('/health', require('./routes/healthRoutes'));
 
+// Mount Public SEO Endpoints (root & /api)
+const seoRoutes = require('./routes/seoRoutes');
+app.use('/', seoRoutes);
+app.use('/api', seoRoutes);
+
 // Mount API Routes
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/products', require('./routes/productRoutes'));
