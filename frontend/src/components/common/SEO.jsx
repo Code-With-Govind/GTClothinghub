@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 const BASE_URL = 'https://gt-clothinghub.vercel.app';
-const DEFAULT_OG_IMAGE = 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=1200&auto=format&fit=crop&q=80';
+const DEFAULT_OG_IMAGE = `${BASE_URL}/og-image.jpg`;
 
 const isHttpUrl = (value) => typeof value === 'string' && /^https?:\/\//i.test(value.trim());
 
