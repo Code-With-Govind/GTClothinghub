@@ -4,19 +4,29 @@ const Category = require('../models/Category');
 
 const ensureAdminAndInitialData = async () => {
   try {
-    let admin = await User.findOne({ email: 'admin@gtclothinghub.com' });
+    const adminEmail = (process.env.ADMIN_EMAIL || 'admin@gtclothinghub.com').trim().toLowerCase();
+    let admin = await User.findOne({ email: adminEmail });
 
     if (!admin) {
-      console.log('[Auto-Seed]: Admin account not found in database. Creating default Admin...');
-      admin = await User.create({
-        name: 'GT Studio Admin',
-        email: 'admin@gtclothinghub.com',
-        password: 'AdminPassword123!',
-        role: 'ADMIN',
-        phone: '+91 98765 43210',
-        isEmailVerified: true,
-      });
-      console.log('[Auto-Seed Success]: Admin account created (admin@gtclothinghub.com)');
+      const adminPassword = process.env.ADMIN_PASSWORD;
+      const isProd = process.env.NODE_ENV === 'production';
+
+      if (isProd && !adminPassword) {
+        console.warn(
+          '[Auto-Seed WARNING]: Admin account not found in production and ADMIN_PASSWORD env var is not set. Skipping insecure default admin creation.'
+        );
+      } else {
+        console.log(`[Auto-Seed]: Admin account not found in database. Creating admin (${adminEmail})...`);
+        admin = await User.create({
+          name: 'GT Studio Admin',
+          email: adminEmail,
+          password: adminPassword || 'AdminPassword123!',
+          role: 'ADMIN',
+          phone: process.env.SUPPORT_PHONE || '+91 98765 43210',
+          isEmailVerified: true,
+        });
+        console.log(`[Auto-Seed Success]: Admin account created (${adminEmail})`);
+      }
     }
 
     // Ensure store settings exist & update Free Shipping + Automatic Tax Calculation

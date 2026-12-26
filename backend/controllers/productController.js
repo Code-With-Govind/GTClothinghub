@@ -1,5 +1,6 @@
 const Product = require('../models/Product');
 const Category = require('../models/Category');
+const { optimizeProductImages } = require('../utils/cloudinaryUpload');
 
 // @desc    Get all products (with pagination, filters, sorting, search)
 // @route   GET /api/products
@@ -73,11 +74,14 @@ exports.getProducts = async (req, res) => {
 
     const total = await Product.countDocuments(query);
     const products = await Product.find(query)
+      .select({ images: { $slice: 2 }, name: 1, slug: 1, price: 1, compareAtPrice: 1, category: 1, mainSection: 1, subSection: 1, colors: 1, sizes: 1, status: 1, isFeatured: 1, isBestSeller: 1, isNewArrival: 1, averageRating: 1, numReviews: 1, createdAt: 1 })
       .populate('category', 'name slug')
       .sort(sort)
       .skip(skip)
-      .limit(limit);
+      .limit(limit)
+      .lean();
 
+    res.set('Cache-Control', 'public, max-age=60');
     res.json({
       success: true,
       count: products.length,
@@ -123,6 +127,7 @@ exports.createProduct = async (req, res) => {
     const { name, slug, description, price, compareAtPrice, category, mainSection, subSection, images, colors, sizes, variants, flags, tags, podProductId, hsnCode, seoTitle, seoDescription } = req.body;
 
     const finalSlug = slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+    const optimizedImages = await optimizeProductImages(images || []);
 
     const product = await Product.create({
       name,
@@ -133,7 +138,7 @@ exports.createProduct = async (req, res) => {
       category,
       mainSection: mainSection || 'Regular T-Shirts',
       subSection: subSection || 'Printed T-Shirts',
-      images: images || [],
+      images: optimizedImages,
       colors: colors || [],
       sizes: sizes || [],
       variants: variants || [],
@@ -165,7 +170,12 @@ exports.updateProduct = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Product not found' });
     }
 
-    product = await Product.findByIdAndUpdate(req.params.id, req.body, {
+    const payload = { ...req.body };
+    if (Array.isArray(payload.images)) {
+      payload.images = await optimizeProductImages(payload.images);
+    }
+
+    product = await Product.findByIdAndUpdate(req.params.id, payload, {
       new: true,
       runValidators: true,
     });

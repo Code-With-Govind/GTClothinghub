@@ -16,8 +16,8 @@ const checkProductionSafety = () => {
     }
 
     if (!process.env.JWT_SECRET) {
+      console.error(`\n[CRITICAL SECURITY WARNING]: JWT_SECRET is NOT set in production environment variables! Set a strong random 32+ char JWT_SECRET in Render immediately.\n`);
       process.env.JWT_SECRET = 'gt_clothing_hub_jwt_secret_key_2026_prod';
-      console.warn(`[WARNING]: JWT_SECRET not provided, using production fallback secret.`);
     }
   }
 };

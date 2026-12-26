@@ -4,6 +4,7 @@ import { Upload, Plus, Trash2 } from 'lucide-react';
 import AdminSidebar from '../../components/admin/AdminSidebar';
 import SEO from '../../components/common/SEO';
 import api from '../../services/api';
+import { compressImageFile } from '../../utils/imageCompress';
 
 export default function ProductAdd() {
   const navigate = useNavigate();
@@ -73,21 +74,19 @@ export default function ProductAdd() {
     });
   }, []);
 
-  // Multi-File Upload Handler (From Computer System Folder)
-  const handleMultipleFiles = (e) => {
-    const files = Array.from(e.target.files);
-    if (files.length > 0) {
-      files.forEach((file) => {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setImagesList((prev) => [
-            ...prev,
-            { url: reader.result, altText: file.name },
-          ]);
-        };
-        reader.readAsDataURL(file);
-      });
-    }
+  // Multi-File Upload Handler (compressed before upload; backend auto-uploads to Cloudinary when configured)
+  const handleMultipleFiles = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    const compressedResults = await Promise.all(
+      files.map(async (file) => {
+        const dataUrl = await compressImageFile(file);
+        return { url: dataUrl, altText: file.name };
+      })
+    );
+    setImagesList((prev) => [...prev, ...compressedResults]);
+    e.target.value = '';
   };
 
   // Add Direct Web URL

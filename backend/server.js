@@ -25,18 +25,29 @@ const app = express();
 app.use(helmet());
 
 // CORS Configuration
-const allowedOrigins = process.env.FRONTEND_URL
-  ? [process.env.FRONTEND_URL, 'http://localhost:5173', 'http://localhost:3000']
-  : ['http://localhost:5173', 'http://localhost:3000'];
+const isProduction = process.env.NODE_ENV === 'production';
+const normalizeOrigin = (url) => (url || '').trim().replace(/\/+$/, '');
+const allowedOrigins = [
+  'https://gt-clothinghub.vercel.app',
+  ...(process.env.FRONTEND_URL ? [normalizeOrigin(process.env.FRONTEND_URL)] : []),
+  ...(!isProduction ? ['http://localhost:5173', 'http://localhost:3000'] : []),
+].filter(Boolean);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // allow requests with no origin (like mobile apps, curl, or webhooks)
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Allow requests with no origin (mobile apps, curl, Render health checks, webhooks)
+      if (!origin) {
         return callback(null, true);
       }
-      return callback(null, true); // Dev flexible fallback
+      const normalized = normalizeOrigin(origin);
+      if (allowedOrigins.includes(normalized)) {
+        return callback(null, true);
+      }
+      if (!isProduction) {
+        return callback(null, true);
+      }
+      return callback(null, false);
     },
     credentials: true,
   })
