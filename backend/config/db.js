@@ -6,12 +6,13 @@ const connectDB = async () => {
     const conn = await mongoose.connect(mongoUri);
     console.log(`[MongoDB Connected]: ${conn.connection.host}`);
 
-    // Auto seed initial products if database is newly connected and empty
-    setTimeout(async () => {
-      try {
-        const Product = require('../models/Product');
-        const count = await Product.countDocuments();
-        if (count === 0) {
+    // Auto seed initial demo products only in non-production environments when database is empty
+    if (process.env.NODE_ENV !== 'production') {
+      setTimeout(async () => {
+        try {
+          const Product = require('../models/Product');
+          const count = await Product.countDocuments();
+          if (count === 0) {
           console.log('[Auto Seed]: Database is empty. Seeding initial streetwear products...');
           const Category = require('../models/Category');
 
@@ -103,10 +104,11 @@ const connectDB = async () => {
           ]);
           console.log('[Auto Seed]: Initial streetwear products created successfully!');
         }
-      } catch (err) {
-        console.warn('[Auto Seed Warning]:', err.message);
-      }
-    }, 2000);
+        } catch (err) {
+          console.warn('[Auto Seed Warning]:', err.message);
+        }
+      }, 2000);
+    }
   } catch (error) {
     console.error(`[Database Connection Error]: ${error.message}`);
   }
