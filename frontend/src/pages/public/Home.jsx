@@ -33,10 +33,10 @@ export default function Home() {
 
   const heroProduct = featuredDrops[0];
   const heroProductImage = heroProduct?.images?.[0]?.url ||
-    'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=1000&auto=format&fit=crop&q=80';
+    (!loading ? 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=800&auto=format&fit=crop&q=80' : null);
 
   const collectionProductImage = featuredDrops[1]?.images?.[0]?.url ||
-    'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=1000&auto=format&fit=crop&q=80';
+    'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&auto=format&fit=crop&q=80';
 
   return (
     <div className="bg-[#F7F5F0] text-[#111111] min-h-screen">
@@ -106,18 +106,23 @@ export default function Home() {
                 </span>
               </div>
 
-              {/* Main Product Visual — Never cropped, eagerly loaded */}
-              <img
-                src={heroProductImage}
-                alt={heroProduct?.name ? `${heroProduct.name} - GT Clothing Hub Streetwear` : "GT Clothing Hub Heavyweight Streetwear Collection"}
-                loading="eager"
-                fetchPriority="high"
-                className="w-full h-full object-contain object-center drop-shadow-xl motion-safe:group-hover:scale-[1.03] transition-transform duration-500 ease-out"
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=1000&auto=format&fit=crop&q=80';
-                }}
-              />
+              {/* Main Product Visual — Avoids double download while catalog loads */}
+              {heroProductImage ? (
+                <img
+                  src={heroProductImage}
+                  alt={heroProduct?.name ? `${heroProduct.name} - GT Clothing Hub Streetwear` : "GT Clothing Hub Heavyweight Streetwear Collection"}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
+                  className="w-full h-full object-contain object-center drop-shadow-xl motion-safe:group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=800&auto=format&fit=crop&q=80';
+                  }}
+                />
+              ) : (
+                <div className="w-full h-full rounded-xl bg-[#EAE6DE]/70 animate-pulse" aria-hidden="true" />
+              )}
 
               {/* Product Badge Card at Bottom */}
               <div className="absolute inset-x-4 bottom-4 z-10">

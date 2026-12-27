@@ -32,10 +32,24 @@
     <meta name="twitter:description" content="Premium heavyweight 240 GSM streetwear, oversized drop-shoulder graphic tees, and minimal everyday apparel. Crafted in India." />
     <meta name="twitter:image" content="https://gt-clothinghub.vercel.app/og-image.jpg" />
     <meta name="twitter:image:alt" content="GT Clothing Hub — Modern Streetwear & Heavyweight 240 GSM T-Shirts" />
-    <!-- Google Fonts -->
+    <!-- Preconnect critical API & CDN origins for faster mobile LCP -->
+    <link rel="preconnect" href="https://gtclothinghub-backend.onrender.com" crossorigin>
+    <link rel="preconnect" href="https://qikink-assets.s3.ap-south-1.amazonaws.com" crossorigin>
+    <!-- Google Fonts (non-blocking load to eliminate render-blocking CSS delay on mobile) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    >
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
+      >
+    </noscript>
     <!-- Razorpay Checkout SDK (deferred so it does not block initial page render) -->
     <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   </head>
