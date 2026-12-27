@@ -16,17 +16,17 @@ const settingsSchema = new mongoose.Schema(
     },
     supportEmail: {
       type: String,
-      default: 'support@gtclothinghub.com',
+      default: 'businessgt2014@gmail.com',
     },
     supportPhone: {
       type: String,
       default: '+91 98765 43210',
     },
     address: {
-      street: { type: String, default: '123 Fashion Street' },
-      city: { type: String, default: 'Bengaluru' },
-      state: { type: String, default: 'Karnataka' },
-      pincode: { type: String, default: '560001' },
+      street: { type: String, default: 'Online Store (No Walk-in Outlet), Sector 2, Airoli' },
+      city: { type: String, default: 'Navi Mumbai' },
+      state: { type: String, default: 'Maharashtra' },
+      pincode: { type: String, default: '400708' },
       country: { type: String, default: 'India' },
     },
     currency: {

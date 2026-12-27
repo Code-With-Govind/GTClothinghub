@@ -7,8 +7,15 @@ export const SettingsProvider = ({ children }) => {
   const [settings, setSettings] = useState({
     storeName: 'GT Clothing Hub Studio',
     brandName: 'GT CLOTHING HUB',
-    supportEmail: 'support@gtclothinghub.com',
+    supportEmail: 'businessgt2014@gmail.com',
     supportPhone: '+91 98765 43210',
+    address: {
+      street: 'Online Store (No Walk-in Outlet), Sector 2, Airoli',
+      city: 'Navi Mumbai',
+      state: 'Maharashtra',
+      pincode: '400708',
+      country: 'India',
+    },
     businessMode: 'PRE_REGISTRATION',
     gstRatePercentage: 5,
     shippingFee: 79,

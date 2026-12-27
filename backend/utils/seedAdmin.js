@@ -35,10 +35,10 @@ const ensureAdminAndInitialData = async () => {
       settings = await Settings.create({
         storeName: 'GT Clothing Hub Studio',
         brandName: 'GT CLOTHING HUB',
-        supportEmail: 'support@gtclothinghub.com',
-        businessMode: 'GST_REGISTERED',
+        supportEmail: 'businessgt2014@gmail.com',
+        businessMode: 'PRE_REGISTRATION',
         gstRatePercentage: 5,
-        isTaxInclusive: false,
+        isTaxInclusive: true,
         shippingFee: 0,
         freeShippingThreshold: 0,
         codEnabled: true,

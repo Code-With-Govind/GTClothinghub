@@ -20,7 +20,7 @@ export default function ContactPage() {
             <Mail className="w-6 h-6 text-[#111111]" />
           </div>
           <h3 className="font-extrabold text-[#111111] text-xs uppercase font-display tracking-wide">Customer Email</h3>
-          <p className="text-xs text-[#666666] font-mono">{settings.supportEmail || 'support@gtclothinghub.com'}</p>
+          <p className="text-xs text-[#666666] font-mono">{settings.supportEmail || 'businessgt2014@gmail.com'}</p>
         </div>
 
         <div className="bg-white p-6 sm:p-8 rounded-2xl border border-[#E5E2DC] shadow-xs text-center space-y-4">
@@ -37,7 +37,7 @@ export default function ContactPage() {
           </div>
           <h3 className="font-extrabold text-[#111111] text-xs uppercase font-display tracking-wide">Studio Address</h3>
           <p className="text-xs text-[#666666] leading-relaxed font-sans">
-            {settings.address?.street || 'Main Studio HQ'}, {settings.address?.city || 'Bengaluru'}, {settings.address?.state || 'Karnataka'} - {settings.address?.pincode || '560001'}
+            {settings.address?.street || 'Online Store (No Walk-in Outlet), Sector 2, Airoli'}, {settings.address?.city || 'Navi Mumbai'}, {settings.address?.state || 'Maharashtra'} - {settings.address?.pincode || '400708'}
           </p>
         </div>
       </div>

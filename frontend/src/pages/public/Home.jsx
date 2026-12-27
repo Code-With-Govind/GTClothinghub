@@ -53,9 +53,9 @@ export default function Home() {
               <span>GT CLOTHING HUB • AUTHENTIC STREETWEAR</span>
             </div>
 
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold uppercase font-display leading-[0.95] text-[#111111] tracking-tight">
-              WEAR YOUR <br />
-              <span className="text-[#111111]">OWN RULES.</span>
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold uppercase font-display leading-[0.98] text-[#111111] tracking-tight">
+              WEAR YOUR FASHION <br />
+              <span className="text-[#111111]">AGAINST YOUR PASSION.</span>
             </h1>
 
             <p className="max-w-lg text-sm sm:text-base text-[#555555] leading-relaxed font-normal">
