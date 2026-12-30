@@ -1,0 +1,21 @@
+{
+  "name": "GT Clothing Hub",
+  "short_name": "GT Clothing",
+  "description": "Modern minimalist streetwear, heavyweight 240 GSM oversized tees, and everyday apparel. Crafted in India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F5F0",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

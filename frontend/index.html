@@ -2,10 +2,18 @@
 <html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
+    <!-- Favicons & App Icons (Google Search requires 48x48+ PNG/ICO) -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate icon" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#111111" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GT CLOTHING HUB | Modern Streetwear & T-Shirts</title>
+    <title>GT Clothing Hub | Modern Streetwear &amp; T-Shirts</title>
+    <meta name="application-name" content="GT Clothing Hub" />
     <meta name="description" content="GT Clothing Hub — Premium minimalist streetwear, heavyweight 240 GSM graphic t-shirts, oversized fits, and everyday essential apparel. Crafted in India." />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://gt-clothinghub.vercel.app/" />
@@ -13,8 +21,31 @@
     <!-- Google Search Console Verification -->
     <meta name="google-site-verification" content="7uUY8szh7EfpOfbCF4yYoeXJEZEytnzhvfUBfqnvFvY" />
 
+    <!-- Static Structured Data for Google Site Name & Brand Logo -->
+    <script type="application/ld+json" data-schema="site">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "GT Clothing Hub",
+            "alternateName": ["GT CLOTHING HUB", "GT Clothing Hub Studio"],
+            "url": "https://gt-clothinghub.vercel.app/"
+          },
+          {
+            "@type": "Organization",
+            "name": "GT Clothing Hub",
+            "url": "https://gt-clothinghub.vercel.app/",
+            "logo": "https://gt-clothinghub.vercel.app/logo.png",
+            "email": "businessgt2014@gmail.com",
+            "sameAs": ["https://github.com/Code-With-Govind"]
+          }
+        ]
+      }
+    </script>
+
     <!-- OpenGraph Metadata for Social Messaging Previews -->
-    <meta property="og:site_name" content="GT CLOTHING HUB" />
+    <meta property="og:site_name" content="GT Clothing Hub" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_IN" />
     <meta property="og:title" content="GT CLOTHING HUB | Modern Streetwear & T-Shirts" />

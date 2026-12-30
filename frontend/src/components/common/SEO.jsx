@@ -62,26 +62,18 @@ export default function SEO({ title, description, keywords, image, path, schema 
     setMeta('name', 'twitter:image', resolvedImage);
     setMeta('name', 'twitter:image:alt', formattedTitle);
 
-    // JSON-LD Structured Data
-    let scriptTag = document.querySelector('script[type="application/ld+json"]');
-    if (!scriptTag) {
-      scriptTag = document.createElement('script');
-      scriptTag.setAttribute('type', 'application/ld+json');
-      document.head.appendChild(scriptTag);
-    }
-
+    // JSON-LD Structured Data (preserve static WebSite/Organization graph via data-schema="dynamic")
+    let scriptTag = document.querySelector('script[type="application/ld+json"][data-schema="dynamic"]');
     if (schema) {
+      if (!scriptTag) {
+        scriptTag = document.createElement('script');
+        scriptTag.setAttribute('type', 'application/ld+json');
+        scriptTag.setAttribute('data-schema', 'dynamic');
+        document.head.appendChild(scriptTag);
+      }
       scriptTag.textContent = JSON.stringify(schema);
-    } else {
-      // Provide Organization default schema
-      scriptTag.textContent = JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'Organization',
-        name: 'GT CLOTHING HUB',
-        url: BASE_URL,
-        image: DEFAULT_OG_IMAGE,
-        sameAs: ['https://github.com/Code-With-Govind'],
-      });
+    } else if (scriptTag) {
+      scriptTag.remove();
     }
 
   }, [title, description, keywords, image, path, schema]);
