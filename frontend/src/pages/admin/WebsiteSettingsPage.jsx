@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import AdminSidebar from '../../components/admin/AdminSidebar';
 import SEO from '../../components/common/SEO';
 import { useSettings } from '../../context/SettingsContext';
@@ -32,6 +33,7 @@ export default function WebsiteSettingsPage() {
     privacyPolicy: '',
     shippingPolicy: '',
     returnPolicy: '',
+    customDesignEnabled: false,
   });
 
   const [saving, setSaving] = useState(false);
@@ -63,6 +65,7 @@ export default function WebsiteSettingsPage() {
         privacyPolicy: settings.privacyPolicy || '',
         shippingPolicy: settings.shippingPolicy || '',
         returnPolicy: settings.returnPolicy || '',
+        customDesignEnabled: Boolean(settings.customDesignEnabled),
       });
     }
   }, [settings]);
@@ -314,6 +317,35 @@ export default function WebsiteSettingsPage() {
                   className="w-full bg-neutral-50 border border-neutral-200 rounded-xl p-3 text-xs text-[#171717] focus:outline-none focus:border-[#111111]"
                 />
               </div>
+            </div>
+          </div>
+
+          {/* 6. Feature Controls */}
+          <div className="space-y-4 border-b border-neutral-200 pb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 className="font-bold text-sm text-[#171717] uppercase font-display">6. Custom Design Studio (Feature Control)</h3>
+              <Link
+                to="/custom-design"
+                className="text-[11px] font-mono font-bold uppercase text-[#6F7358] hover:text-[#111111] underline"
+              >
+                Preview Custom Studio →
+              </Link>
+            </div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#F7F5F0] border border-[#E5E2DC] rounded-xl p-4">
+              <div>
+                <p className="text-xs font-bold text-[#171717]">Show &ldquo;Add Your Custom Designs&rdquo; to Customers</p>
+                <p className="text-[11px] text-[#666666] mt-0.5">
+                  When disabled, customers see &ldquo;Coming Soon&rdquo; and the filter button stays hidden. Admins can always preview &amp; test it.
+                </p>
+              </div>
+              <select
+                value={formData.customDesignEnabled ? 'true' : 'false'}
+                onChange={(e) => setFormData({ ...formData, customDesignEnabled: e.target.value === 'true' })}
+                className="bg-white border border-neutral-200 rounded-xl px-4 py-2.5 text-xs font-bold text-[#171717] focus:outline-none focus:border-[#111111] shrink-0"
+              >
+                <option value="false">Paused (Hidden from Users)</option>
+                <option value="true">Enabled (Live for Users)</option>
+              </select>
             </div>
           </div>
 

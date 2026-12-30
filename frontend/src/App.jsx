@@ -34,6 +34,7 @@ const RegisterPage = lazy(() => import('./pages/public/RegisterPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/public/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/public/ResetPasswordPage'));
 const VerifyEmailPage = lazy(() => import('./pages/public/VerifyEmailPage'));
+const CustomDesignPage = lazy(() => import('./pages/public/CustomDesignPage'));
 const NotFoundPage = lazy(() => import('./pages/public/NotFoundPage'));
 
 // User Account Pages (code-split)
@@ -86,6 +87,7 @@ export default function App() {
                   <Route path="/shop" element={<Shop />} />
                   <Route path="/product/:slug" element={<ProductDetail />} />
                   <Route path="/categories" element={<Categories />} />
+                  <Route path="/custom-design" element={<CustomDesignPage />} />
                   <Route path="/cart" element={<CartPage />} />
                   <Route path="/checkout" element={<CheckoutPage />} />
                   <Route path="/order-success" element={<OrderSuccessPage />} />

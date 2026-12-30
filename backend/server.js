@@ -87,6 +87,7 @@ app.use('/api/reviews', require('./routes/reviewRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/pod', require('./routes/podRoutes'));
 app.use('/api/settings', require('./routes/settingsRoutes'));
+app.use('/api/custom-designs', require('./routes/customDesignRoutes'));
 
 // Global Centralized Error Handling Middleware
 app.use(errorHandler);

@@ -1,12 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Filter, SlidersHorizontal, Search, RefreshCw } from 'lucide-react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { Filter, SlidersHorizontal, Search, RefreshCw, Sparkles } from 'lucide-react';
 import SEO from '../../components/common/SEO';
 import ProductCard from '../../components/product/ProductCard';
+import { useSettings } from '../../context/SettingsContext';
+import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 
 export default function Shop() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { settings } = useSettings();
+  const { isAdmin } = useAuth();
+  const showCustomDesign = Boolean(settings?.customDesignEnabled) || isAdmin;
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -38,6 +44,10 @@ export default function Shop() {
   }, []);
 
   useEffect(() => {
+    if (subSection === 'Add Your Custom Designs') {
+      navigate('/custom-design', { replace: true });
+      return;
+    }
     const fetchProducts = async () => {
       setLoading(true);
       try {
@@ -173,7 +183,7 @@ export default function Shop() {
                 >
                   All Types
                 </button>
-                {['Plain T-Shirts', 'Printed T-Shirts', 'Add Your Custom Designs'].map((sub) => (
+                {['Plain T-Shirts', 'Printed T-Shirts'].map((sub) => (
                   <button
                     key={sub}
                     onClick={() => updateFilter('subSection', sub === subSection ? '' : sub)}
@@ -184,6 +194,16 @@ export default function Shop() {
                     {sub}
                   </button>
                 ))}
+                {showCustomDesign && (
+                  <button
+                    type="button"
+                    onClick={() => navigate('/custom-design')}
+                    className="w-full text-left px-3 py-2 text-xs font-bold uppercase rounded-lg transition-colors bg-[#6F7358]/10 text-[#111111] border border-[#6F7358]/30 hover:bg-[#111111] hover:text-white flex items-center justify-between gap-1.5"
+                  >
+                    <span>Add Your Custom Designs</span>
+                    <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                  </button>
+                )}
               </div>
             </div>
 

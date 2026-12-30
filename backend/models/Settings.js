@@ -108,6 +108,12 @@ const settingsSchema = new mongoose.Schema(
       type: String,
       default: 'Returns accepted for defective or damaged products within 7 days of delivery.',
     },
+
+    // Feature Flags
+    customDesignEnabled: {
+      type: Boolean,
+      default: false, // Keep hidden from customers until store owner enables it
+    },
   },
   {
     timestamps: true,

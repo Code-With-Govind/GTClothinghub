@@ -22,6 +22,7 @@ export const SettingsProvider = ({ children }) => {
     freeShippingThreshold: 999,
     codEnabled: true,
     codExtraFee: 49,
+    customDesignEnabled: false,
   });
   const [loadingSettings, setLoadingSettings] = useState(true);
 
