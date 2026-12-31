@@ -343,11 +343,109 @@ class QikinkService extends PODInterface {
   }
 
   async getFulfillmentStatus(podOrderId) {
-    return {
-      podOrderId,
-      status: 'WEBHOOK_TRACKED',
-      message: 'Tracking details and AWB docket are updated automatically via Qikink status webhooks.',
+    if (!podOrderId) {
+      throw new Error('podOrderId is required to fetch Qikink order status.');
+    }
+
+    const apiUrl = this.getApiUrl();
+    const { apiKey } = this.getCredentials();
+
+    const fetchStatus = async (token) => {
+      return await axios.get(`${apiUrl}/api/order`, {
+        params: { id: String(podOrderId).trim() },
+        headers: {
+          'Content-Type': 'application/json',
+          'ClientId': apiKey,
+          'Accesstoken': token,
+        },
+        timeout: 12000,
+      });
     };
+
+    try {
+      let token = await this.getAccessToken();
+      let response;
+      try {
+        response = await fetchStatus(token);
+      } catch (err) {
+        if (err.response?.status === 401) {
+          token = await this.getAccessToken(true);
+          response = await fetchStatus(token);
+        } else {
+          throw err;
+        }
+      }
+
+      const raw = response.data;
+      // Qikink API may return an array of orders or { data: [...] } or a single order object
+      const entry = Array.isArray(raw)
+        ? raw[0]
+        : Array.isArray(raw?.data)
+        ? raw.data[0]
+        : raw?.data && typeof raw.data === 'object'
+        ? raw.data
+        : raw;
+
+      if (!entry || typeof entry !== 'object') {
+        return {
+          podOrderId: String(podOrderId),
+          status: '',
+          trackingNumber: '',
+          trackingUrl: '',
+          courier: '',
+          rawResponse: raw,
+        };
+      }
+
+      const shipping = entry.shipping || entry.shipment || {};
+      const status =
+        entry.status ||
+        entry.order_status ||
+        shipping.status ||
+        shipping.shipment_status ||
+        '';
+      const trackingNumber =
+        shipping.awb ||
+        shipping.awb_number ||
+        shipping.tracking_number ||
+        entry.awb_number ||
+        entry.tracking_number ||
+        entry.awb ||
+        entry.docket_number ||
+        '';
+      const trackingUrl =
+        shipping.tracking_link ||
+        shipping.tracking_url ||
+        entry.tracking_link ||
+        entry.tracking_url ||
+        '';
+      const courier =
+        shipping.courier_provider_name ||
+        shipping.courier_name ||
+        shipping.courier ||
+        entry.courier_provider_name ||
+        entry.courier_name ||
+        entry.courier ||
+        entry.courier_partner ||
+        '';
+
+      return {
+        podOrderId: String(entry.order_id || entry.id || podOrderId),
+        status: String(status || '').trim(),
+        trackingNumber: String(trackingNumber || '').trim(),
+        trackingUrl: String(trackingUrl || '').trim(),
+        courier: String(courier || '').trim(),
+        rawResponse: entry,
+      };
+    } catch (error) {
+      const status = error.response?.status ?? null;
+      console.error('[Qikink Status Sync Error]:', {
+        podOrderId,
+        status,
+        message: error.response?.data?.message || error.message,
+      });
+      throw new Error(`Qikink status sync failed (HTTP ${status ?? 'NO_RESPONSE'}): ${error.message}`);
+    }
   }
 
   async cancelFulfillmentOrder(podOrderId) {

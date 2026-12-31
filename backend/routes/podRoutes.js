@@ -4,6 +4,7 @@ const {
   submitPODOrder,
   getPODOrders,
   testPODConnection,
+  syncAllTracking,
   handleQikinkWebhook,
   syncQikinkProduct,
 } = require('../controllers/podController');
@@ -17,6 +18,7 @@ router.post('/webhook/product-sync', syncQikinkProduct);
 router.use(protect, admin);
 
 router.post('/test-connection', testPODConnection);
+router.post('/sync-tracking', syncAllTracking);
 router.post('/orders/:orderId/submit', submitPODOrder);
 router.get('/orders', getPODOrders);
 

@@ -72,7 +72,7 @@ const settingsSchema = new mongoose.Schema(
     },
     codEnabled: {
       type: Boolean,
-      default: true,
+      default: false, // Online-only payments by default; re-enable anytime in Admin Settings
     },
     codExtraFee: {
       type: Number,

@@ -29,6 +29,10 @@ const podOrderSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    trackingUrl: {
+      type: String,
+      default: '',
+    },
     courier: {
       type: String,
       default: '',

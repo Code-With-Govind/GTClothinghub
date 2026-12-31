@@ -193,6 +193,134 @@ const verifyPODWebhookSecret = (req) => {
   return provided === secret;
 };
 
+const mapQikinkStatusToOrderStatus = (rawStatus) => {
+  const s = String(rawStatus || '').trim().toUpperCase().replace(/\s+/g, '_');
+  if (!s) return null;
+  if (s.includes('DELIVERED')) return 'DELIVERED';
+  if (s.includes('OUT_FOR_DELIVERY')) return 'OUT_FOR_DELIVERY';
+  if (s.includes('RTO')) return 'RTO';
+  if (s.includes('CANCEL')) return 'CANCELLED';
+  if (s.includes('SHIPPED') || s.includes('DISPATCHED') || s.includes('IN_TRANSIT') || s.includes('MANIFESTED')) return 'SHIPPED';
+  if (s.includes('PRINT') || s.includes('LIVE') || s.includes('PROCESS') || s.includes('PACK')) return 'PROCESSING';
+  return null;
+};
+
+// Apply Qikink status/AWB/courier data to Order & PODOrder cleanly
+const applyPODTrackingUpdate = async (order, { status, trackingNumber, trackingUrl, courier }) => {
+  let changed = false;
+
+  if (trackingNumber && trackingNumber !== order.trackingNumber) {
+    order.trackingNumber = String(trackingNumber).trim();
+    changed = true;
+  }
+  if (trackingUrl && trackingUrl !== order.trackingUrl) {
+    order.trackingUrl = String(trackingUrl).trim();
+    changed = true;
+  }
+  if (courier && courier !== order.courier) {
+    order.courier = String(courier).trim();
+    changed = true;
+  }
+  if (status) {
+    if (status !== order.podStatus) {
+      order.podStatus = String(status).trim();
+      changed = true;
+    }
+    const mapped = mapQikinkStatusToOrderStatus(status);
+    // Do not override return/refund lifecycle states
+    const protectedStates = ['RETURN_REQUESTED', 'RETURNED', 'REFUND_PENDING', 'REFUNDED'];
+    if (mapped && !protectedStates.includes(order.orderStatus) && mapped !== order.orderStatus) {
+      order.orderStatus = mapped;
+      changed = true;
+      if (mapped === 'DELIVERED' && !order.deliveredAt) {
+        order.deliveredAt = new Date();
+      }
+    }
+  }
+
+  order.lastSyncedAt = new Date();
+  await order.save();
+
+  await PODOrder.findOneAndUpdate(
+    { order: order._id },
+    {
+      podStatus: status || order.podStatus,
+      trackingNumber: order.trackingNumber,
+      trackingUrl: order.trackingUrl,
+      courier: order.courier,
+    }
+  );
+
+  return changed;
+};
+
+// Helper: sync single order tracking from Qikink API
+exports.syncSingleOrderTracking = async (order) => {
+  if (!order || !order.podOrderId) return { synced: false, updated: false, reason: 'NO_POD_ORDER_ID' };
+  const mode = (process.env.POD_MODE || 'mock').toLowerCase();
+  if (mode === 'mock') return { synced: false, updated: false, reason: 'MOCK_MODE' };
+
+  const podService = resolvePODService();
+  if (typeof podService.getFulfillmentStatus !== 'function') {
+    return { synced: false, updated: false, reason: 'UNSUPPORTED' };
+  }
+
+  const info = await podService.getFulfillmentStatus(order.podOrderId);
+  const updated = await applyPODTrackingUpdate(order, info);
+  return { synced: true, updated, info };
+};
+
+// Helper: background sync all open Qikink orders
+exports.runAutoTrackingSync = async () => {
+  const mode = (process.env.POD_MODE || 'mock').toLowerCase();
+  if (mode === 'mock') return { checked: 0, updated: 0, skipped: 'MOCK_MODE' };
+
+  const openOrders = await Order.find({
+    podOrderId: { $nin: ['', null] },
+    orderStatus: { $nin: ['DELIVERED', 'CANCELLED', 'REFUNDED', 'RETURNED'] },
+  })
+    .sort({ lastSyncedAt: 1, updatedAt: 1 })
+    .limit(25);
+
+  let checked = 0;
+  let updated = 0;
+  let failed = 0;
+
+  for (const ord of openOrders) {
+    checked++;
+    try {
+      const res = await exports.syncSingleOrderTracking(ord);
+      if (res.updated) updated++;
+    } catch (err) {
+      failed++;
+      console.warn(`[Auto Tracking Sync]: Order #${ord.orderNumber} failed - ${err.message}`);
+    }
+  }
+
+  if (checked > 0) {
+    console.log(`[Auto Tracking Sync]: Checked ${checked}, updated ${updated}, failed ${failed}`);
+  }
+  return { checked, updated, failed };
+};
+
+// @desc    Admin manual one-click sync for all open Qikink orders
+// @route   POST /api/pod/sync-tracking
+// @access  Private/Admin
+exports.syncAllTracking = async (req, res) => {
+  try {
+    const result = await exports.runAutoTrackingSync();
+    res.json({
+      success: true,
+      message: result.skipped
+        ? 'Tracking sync skipped (POD_MODE is mock).'
+        : `Synced ${result.checked} Qikink order(s): ${result.updated} updated${result.failed ? `, ${result.failed} failed` : ''}.`,
+      ...result,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 // @desc    Qikink Tracking / Docket Status Webhook Listener
 // @route   POST /api/pod/webhook/status
 // @access  Public (Secret Protected)
@@ -203,11 +331,35 @@ exports.handleQikinkWebhook = async (req, res) => {
     }
 
     const body = req.body || {};
+    const shipping = body.shipping || body.shipment || {};
     const orderNum = body.order_number || body.order_reference || body.client_order_id || body.reference_id;
     const qikinkOrderId = String(body.order_id || body.qikink_order_id || body.id || '');
-    const status = body.status || body.shipment_status || body.order_status;
-    const trackingNumber = body.tracking_number || body.awb_number || body.awb || body.docket_number || body.docket_no || body.tracking_id || body.waybill_number;
-    const courierName = body.courier_name || body.courier || body.courier_partner || body.carrier || 'Qikink-Domestic';
+    const status = body.status || body.shipment_status || body.order_status || shipping.status;
+    const trackingNumber =
+      shipping.awb ||
+      shipping.awb_number ||
+      shipping.tracking_number ||
+      body.tracking_number ||
+      body.awb_number ||
+      body.awb ||
+      body.docket_number ||
+      body.docket_no ||
+      body.tracking_id ||
+      body.waybill_number;
+    const trackingUrl =
+      shipping.tracking_link ||
+      shipping.tracking_url ||
+      body.tracking_link ||
+      body.tracking_url ||
+      '';
+    const courierName =
+      shipping.courier_provider_name ||
+      shipping.courier_name ||
+      body.courier_name ||
+      body.courier ||
+      body.courier_partner ||
+      body.carrier ||
+      'Qikink-Domestic';
 
     console.log('[Qikink Webhook Received]:', body);
 
@@ -231,36 +383,21 @@ exports.handleQikinkWebhook = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Matching order not found' });
     }
 
-    if (trackingNumber) order.trackingNumber = String(trackingNumber).trim();
-    if (courierName) order.courier = String(courierName).trim();
-    if (status) {
-      order.podStatus = status;
-      const upperStatus = String(status).toUpperCase();
-      if (['SHIPPED', 'DISPATCHED', 'DELIVERED', 'IN_TRANSIT', 'CANCELLED', 'RTO'].includes(upperStatus)) {
-        order.orderStatus = upperStatus === 'IN_TRANSIT' ? 'SHIPPED' : upperStatus;
-        if (upperStatus === 'DELIVERED' && !order.deliveredAt) {
-          order.deliveredAt = new Date();
-        }
-      }
-    }
-
-    await order.save();
-
-    await PODOrder.findOneAndUpdate(
-      { order: order._id },
-      {
-        podStatus: status || order.podStatus,
-        trackingNumber: order.trackingNumber,
-        courier: order.courier,
-      }
-    );
+    await applyPODTrackingUpdate(order, {
+      status,
+      trackingNumber,
+      trackingUrl,
+      courier: courierName,
+    });
 
     res.json({
       success: true,
       message: 'Order tracking and AWB docket updated successfully from Qikink',
       orderNumber: order.orderNumber,
       trackingNumber: order.trackingNumber,
+      trackingUrl: order.trackingUrl,
       courier: order.courier,
+      orderStatus: order.orderStatus,
     });
   } catch (error) {
     console.error('[Qikink Webhook Error]:', error.message);

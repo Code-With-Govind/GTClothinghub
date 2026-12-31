@@ -100,6 +100,15 @@ const server = app.listen(PORT, () => {
   console.log(`[API Base URL]: http://localhost:${PORT}/api`);
   console.log(`[Health Endpoint]: http://localhost:${PORT}/health`);
   console.log(`==================================================\n`);
+
+  // Automatic background Qikink tracking & AWB sync every 15 minutes
+  const { runAutoTrackingSync } = require('./controllers/podController');
+  const SYNC_INTERVAL_MS = 15 * 60 * 1000;
+  setInterval(() => {
+    runAutoTrackingSync().catch((err) => {
+      console.warn('[Auto Tracking Sync Timer Error]:', err.message);
+    });
+  }, SYNC_INTERVAL_MS);
 });
 
 // Handle Unhandled Promise Rejections

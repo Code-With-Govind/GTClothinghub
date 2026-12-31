@@ -41,7 +41,7 @@ const ensureAdminAndInitialData = async () => {
         isTaxInclusive: true,
         shippingFee: 0,
         freeShippingThreshold: 0,
-        codEnabled: true,
+        codEnabled: false,
         podMode: process.env.POD_MODE || 'sandbox',
       });
       console.log('[Auto-Seed Success]: Default store settings initialized with FREE Shipping & 5% GST Tax.');

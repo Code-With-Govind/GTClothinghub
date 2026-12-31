@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { PackageSearch, Search, Truck, Clock, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { PackageSearch, Search, Truck, Clock, CheckCircle2, AlertTriangle, ExternalLink } from 'lucide-react';
 import SEO from '../../components/common/SEO';
 import api from '../../services/api';
 import { formatDate } from '../../utils/formatters';
@@ -160,9 +160,21 @@ export default function OrderTrackingPage() {
                   </span>
                 )}
               </div>
-              <span className="px-3 py-1 bg-emerald-700 text-white font-mono text-[11px] font-bold rounded-lg uppercase">
-                {order.orderStatus || 'DISPATCHED'}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                {order.trackingUrl && /^https?:\/\//i.test(order.trackingUrl) && (
+                  <a
+                    href={order.trackingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 bg-[#111111] hover:bg-neutral-800 text-white font-mono text-[11px] font-bold rounded-lg uppercase inline-flex items-center gap-1.5"
+                  >
+                    Track Package <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                <span className="px-3 py-1 bg-emerald-700 text-white font-mono text-[11px] font-bold rounded-lg uppercase">
+                  {order.orderStatus || 'DISPATCHED'}
+                </span>
+              </div>
             </div>
           )}
         </div>

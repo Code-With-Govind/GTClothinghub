@@ -9,7 +9,7 @@ const invoiceService = require('../services/invoice/invoiceService');
 const paymentService = require('../services/payment/paymentService');
 const emailService = require('../services/email/emailService');
 const { generateOrderNumber, generateTrackingToken } = require('../utils/generateOrderNumber');
-const { autoSubmitOrderToPOD } = require('./podController');
+const { autoSubmitOrderToPOD, syncSingleOrderTracking } = require('./podController');
 
 // @desc    Create new order
 // @route   POST /api/orders
@@ -237,6 +237,18 @@ exports.trackOrder = async (req, res) => {
       return res.status(404).json({ success: false, message: `Order #${orderNumber} not found.` });
     }
 
+    // Auto-sync live tracking from Qikink if stale (> 5 mins) and order is still active
+    const FIVE_MINS_MS = 5 * 60 * 1000;
+    const isTerminal = ['DELIVERED', 'CANCELLED', 'REFUNDED', 'RETURNED'].includes(order.orderStatus);
+    const isStale = !order.lastSyncedAt || Date.now() - new Date(order.lastSyncedAt).getTime() > FIVE_MINS_MS;
+    if (order.podOrderId && !isTerminal && isStale) {
+      try {
+        await syncSingleOrderTracking(order);
+      } catch (syncErr) {
+        console.warn(`[TrackOrder Sync Fallback]: #${order.orderNumber} - ${syncErr.message}`);
+      }
+    }
+
     // Public sanitized order response (excludes internal POD response & payment secrets)
     res.json({
       success: true,
@@ -256,6 +268,9 @@ exports.trackOrder = async (req, res) => {
         },
         courier: order.courier,
         trackingNumber: order.trackingNumber,
+        trackingUrl: order.trackingUrl,
+        podOrderId: order.podOrderId,
+        podStatus: order.podStatus,
         courierStatus: order.courierStatus,
       },
     });

@@ -20,7 +20,7 @@ export const SettingsProvider = ({ children }) => {
     gstRatePercentage: 5,
     shippingFee: 79,
     freeShippingThreshold: 999,
-    codEnabled: true,
+    codEnabled: false,
     codExtraFee: 49,
     customDesignEnabled: false,
   });

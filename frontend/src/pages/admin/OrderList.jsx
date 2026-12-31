@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Printer, RotateCcw, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Printer, RotateCcw, AlertTriangle, CheckCircle2, RefreshCw, ExternalLink } from 'lucide-react';
 import AdminSidebar from '../../components/admin/AdminSidebar';
 import SEO from '../../components/common/SEO';
 import api from '../../services/api';
@@ -20,6 +20,8 @@ export default function OrderList() {
   const [rejectionReason, setRejectionReason] = useState('');
   const [reviewLoading, setReviewLoading] = useState(false);
   const [reviewError, setReviewError] = useState('');
+  const [syncing, setSyncing] = useState(false);
+  const [syncMessage, setSyncMessage] = useState('');
 
   const fetchOrders = async () => {
     setLoading(true);
@@ -49,6 +51,20 @@ export default function OrderList() {
       fetchOrders();
     } catch (err) {
       alert(err.message);
+    }
+  };
+
+  const handleSyncAllTracking = async () => {
+    setSyncing(true);
+    setSyncMessage('');
+    try {
+      const res = await api.post('/pod/sync-tracking');
+      setSyncMessage(res.message || 'Tracking synced successfully.');
+      fetchOrders();
+    } catch (err) {
+      setSyncMessage(`Sync failed: ${err.message}`);
+    } finally {
+      setSyncing(false);
     }
   };
 
@@ -116,6 +132,15 @@ export default function OrderList() {
           {/* Quick Filter Tabs */}
           <div className="flex flex-wrap items-center gap-2">
             <button
+              type="button"
+              onClick={handleSyncAllTracking}
+              disabled={syncing}
+              className="px-3 py-1.5 text-xs font-bold uppercase rounded-lg transition-colors font-mono bg-[#6F7358] hover:bg-[#5c6048] text-white flex items-center gap-1.5 disabled:opacity-60"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
+              {syncing ? 'Syncing...' : 'Sync Qikink'}
+            </button>
+            <button
               onClick={() => setStatusFilter('ALL')}
               className={`px-3 py-1.5 text-xs font-bold uppercase rounded-lg transition-colors font-mono ${
                 statusFilter === 'ALL' ? 'bg-[#111111] text-white' : 'bg-white border border-[#E5E2DC] text-[#666666] hover:text-[#111111]'
@@ -150,6 +175,13 @@ export default function OrderList() {
           </div>
         </div>
 
+        {syncMessage && (
+          <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl font-mono font-bold flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{syncMessage}</span>
+          </div>
+        )}
+
         <div className="bg-white rounded-2xl p-6 border border-neutral-200/80 shadow-sm">
           {loading ? (
             <div className="h-64 animate-pulse bg-neutral-100 rounded-xl" />
@@ -163,7 +195,7 @@ export default function OrderList() {
                     <th className="p-3">Total</th>
                     <th className="p-3">Payment</th>
                     <th className="p-3">Order Status</th>
-                    <th className="p-3">POD Status</th>
+                    <th className="p-3">POD / Tracking</th>
                     <th className="p-3 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -200,9 +232,37 @@ export default function OrderList() {
                       </td>
                       <td className="p-3">
                         {ord.podOrderId ? (
-                          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">Pushed ({ord.podOrderId})</span>
+                          <div className="space-y-1">
+                            <span className="inline-block text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+                              Qikink #{ord.podOrderId}
+                            </span>
+                            {ord.trackingNumber ? (
+                              <div className="text-[10px] text-[#111111] font-sans">
+                                <span className="font-mono font-bold">{ord.trackingNumber}</span>
+                                {ord.courier && <span className="text-neutral-500"> • {ord.courier}</span>}
+                                {ord.trackingUrl && /^https?:\/\//i.test(ord.trackingUrl) && (
+                                  <a
+                                    href={ord.trackingUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-0.5 ml-1.5 text-emerald-700 hover:underline font-bold"
+                                  >
+                                    Track <ExternalLink className="w-2.5 h-2.5" />
+                                  </a>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="text-[10px] text-neutral-400 font-sans">
+                                Auto-syncing AWB...
+                              </div>
+                            )}
+                          </div>
+                        ) : ord.paymentStatus === 'PAID' || ord.paymentMethod === 'COD' ? (
+                          <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+                            {ord.podStatus === 'SUBMISSION_FAILED' ? 'Auto-Push Failed' : 'Pending Auto-Push'}
+                          </span>
                         ) : (
-                          <span className="text-[10px] text-neutral-400">Not Submitted</span>
+                          <span className="text-[10px] text-neutral-400">Awaiting Payment</span>
                         )}
                       </td>
                       <td className="p-3 text-right space-x-2">
@@ -219,14 +279,17 @@ export default function OrderList() {
                             <RotateCcw className="w-3 h-3 inline mr-1" /> Review Return
                           </button>
                         )}
-                        {!ord.podOrderId && ord.orderStatus !== 'CANCELLED' && (
-                          <button
-                            onClick={() => handlePushToPOD(ord._id)}
-                            className="px-3 py-1 bg-[#111111] hover:bg-neutral-800 text-white text-[10px] font-bold uppercase rounded-lg transition-all"
-                          >
-                            <Printer className="w-3 h-3 inline mr-1" /> Push POD
-                          </button>
-                        )}
+                        {!ord.podOrderId &&
+                          ord.orderStatus !== 'CANCELLED' &&
+                          (ord.paymentStatus === 'PAID' || ord.paymentMethod === 'COD') && (
+                            <button
+                              onClick={() => handlePushToPOD(ord._id)}
+                              className="px-3 py-1 bg-[#111111] hover:bg-neutral-800 text-white text-[10px] font-bold uppercase rounded-lg transition-all"
+                              title="Retry pushing paid order to Qikink"
+                            >
+                              <Printer className="w-3 h-3 inline mr-1" /> Retry Push
+                            </button>
+                          )}
                         <button
                           onClick={() => {
                             setSelectedOrder(ord);

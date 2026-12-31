@@ -122,8 +122,10 @@ const orderSchema = new mongoose.Schema(
     
     // Shipping Details
     trackingNumber: { type: String, default: '' },
+    trackingUrl: { type: String, default: '' },
     courier: { type: String, default: '' },
     courierStatus: { type: String, default: '' },
+    lastSyncedAt: { type: Date, default: null },
     deliveryAttempts: { type: Number, default: 0 },
     rtoReason: { type: String, default: '' },
     deliveredAt: { type: Date, default: null },
