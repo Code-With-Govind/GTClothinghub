@@ -61,25 +61,30 @@ export default function VariantSelector({
     allProductSizes = ['S', 'M', 'L', 'XL', 'XXL'];
   }
 
+  // Hide the color picker when a product has no meaningful colors (or only 'Default')
+  const visibleColors = availableColors.filter(
+    (c) => c.name && c.name.trim().toLowerCase() !== 'default'
+  );
+
   return (
     <div className="space-y-3.5">
       {/* Color Selection */}
-      {availableColors.length > 0 && (
+      {visibleColors.length > 0 && (
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-widest text-[#666666] font-mono flex items-center gap-2">
               <span>COLOR:</span>
               <span className="text-[#111111] font-extrabold">{selectedColor || 'Select a color'}</span>
-              {availableColors.length > 1 && (
+              {visibleColors.length > 1 && (
                 <span className="text-[10px] font-mono text-[#6F7358] font-bold bg-[#F7F5F0] border border-[#E5E2DC] px-2 py-0.5 rounded-md">
-                  ({availableColors.length} COLORS AVAILABLE)
+                  ({visibleColors.length} COLORS AVAILABLE)
                 </span>
               )}
             </span>
           </div>
 
           <div className="flex gap-2 overflow-x-auto pb-1.5 scrollbar-thin scroll-smooth">
-            {availableColors.map((colorObj, idx) => {
+            {visibleColors.map((colorObj, idx) => {
               const isSelected = selectedColor?.toLowerCase() === colorObj.name.toLowerCase();
               return (
                 <button

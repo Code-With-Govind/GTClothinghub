@@ -33,19 +33,29 @@ export default function ProductAdd() {
 
   const AVAILABLE_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 
-  const [selectedColors, setSelectedColors] = useState([
-    { name: 'Pitch Black', code: 'Bk', hex: '#121212' },
-  ]);
+  const [selectedColors, setSelectedColors] = useState([]);
+  const [customColorName, setCustomColorName] = useState('');
+  const [customColorHex, setCustomColorHex] = useState('#F4C2C2');
   const [selectedSizes, setSelectedSizes] = useState(['S', 'M', 'L', 'XL', 'XXL']);
 
   const toggleColor = (colorObj) => {
-    if (selectedColors.some((c) => c.name === colorObj.name)) {
-      if (selectedColors.length > 1) {
-        setSelectedColors(selectedColors.filter((c) => c.name !== colorObj.name));
-      }
+    if (selectedColors.some((c) => c.name.toLowerCase() === colorObj.name.toLowerCase())) {
+      setSelectedColors(selectedColors.filter((c) => c.name.toLowerCase() !== colorObj.name.toLowerCase()));
     } else {
       setSelectedColors([...selectedColors, colorObj]);
     }
+  };
+
+  const handleAddCustomColor = () => {
+    const trimmed = customColorName.trim();
+    if (!trimmed) return;
+    if (selectedColors.some((c) => c.name.toLowerCase() === trimmed.toLowerCase())) {
+      setCustomColorName('');
+      return;
+    }
+    const code = trimmed.replace(/[^a-zA-Z0-9]/g, '').slice(0, 3) || 'Cl';
+    setSelectedColors([...selectedColors, { name: trimmed, code, hex: customColorHex }]);
+    setCustomColorName('');
   };
 
   const toggleSize = (size) => {
@@ -115,10 +125,6 @@ export default function ProductAdd() {
       alert('Please upload or paste at least 1 product photo!');
       return;
     }
-    if (selectedColors.length === 0) {
-      alert('Please select at least 1 color!');
-      return;
-    }
     if (selectedSizes.length === 0) {
       alert('Please select at least 1 size!');
       return;
@@ -126,28 +132,41 @@ export default function ProductAdd() {
     setLoading(true);
 
     try {
-      // Generate variants for each selected Color + Size
+      // Generate variants: use selected colors if provided, otherwise clean size-only variants
       const generatedVariants = [];
-      selectedColors.forEach((color) => {
-        selectedSizes.forEach((size) => {
-          let variantSku = '';
-          if (apparelType === 'CUSTOM' || podProductId.trim()) {
-            const prefix = podProductId.trim() || name.substring(0, 5).toUpperCase();
-            variantSku = `${prefix}-${color.code}-${size}`;
-          } else {
-            variantSku = `${apparelType}-${color.code}-${size}`;
-          }
+      const prefix = podProductId.trim() || apparelType || name.substring(0, 5).toUpperCase();
 
+      if (selectedColors.length > 0) {
+        selectedColors.forEach((color) => {
+          selectedSizes.forEach((size) => {
+            const variantSku =
+              apparelType === 'CUSTOM' || podProductId.trim()
+                ? `${prefix}-${color.code}-${size}`
+                : `${apparelType}-${color.code}-${size}`;
+
+            generatedVariants.push({
+              sku: variantSku,
+              color: color.name,
+              colorHex: color.hex,
+              size,
+              price: Number(price),
+              podVariantId: variantSku,
+            });
+          });
+        });
+      } else {
+        selectedSizes.forEach((size) => {
+          const variantSku = `${prefix}-${size}`;
           generatedVariants.push({
             sku: variantSku,
-            color: color.name,
-            colorHex: color.hex,
+            color: 'Default',
+            colorHex: '#111111',
             size,
             price: Number(price),
             podVariantId: variantSku,
           });
         });
-      });
+      }
 
       await api.post('/products', {
         name,
@@ -265,14 +284,29 @@ export default function ProductAdd() {
               </div>
             </div>
 
-            {/* Color Multi-Selector */}
-            <div>
-              <label className="block text-xs font-bold text-[#171717] uppercase mb-1.5">
-                Available Colors ({selectedColors.length} Selected) *
-              </label>
-              <div className="flex flex-wrap gap-2.5 pt-1">
+            {/* Color Multi-Selector (Optional — none auto-selected) */}
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="block text-xs font-bold text-[#171717] uppercase">
+                  Available Colors (Optional — {selectedColors.length} Selected)
+                </label>
+                {selectedColors.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedColors([])}
+                    className="text-[10px] font-mono font-bold text-rose-600 hover:underline uppercase"
+                  >
+                    Clear All
+                  </button>
+                )}
+              </div>
+              <p className="text-[11px] text-neutral-500">
+                Leave empty if the color is already mentioned in the product name/photos (e.g. Light Baby Pink).
+              </p>
+
+              <div className="flex flex-wrap gap-2 pt-0.5">
                 {ALL_COLORS.map((col) => {
-                  const isSelected = selectedColors.some((c) => c.name === col.name);
+                  const isSelected = selectedColors.some((c) => c.name.toLowerCase() === col.name.toLowerCase());
                   return (
                     <button
                       type="button"
@@ -292,6 +326,53 @@ export default function ProductAdd() {
                     </button>
                   );
                 })}
+                {selectedColors
+                  .filter((c) => !ALL_COLORS.some((preset) => preset.name.toLowerCase() === c.name.toLowerCase()))
+                  .map((col) => (
+                    <button
+                      type="button"
+                      key={col.name}
+                      onClick={() => toggleColor(col)}
+                      className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-xl border bg-neutral-900 text-white border-neutral-900 shadow-sm"
+                    >
+                      <span
+                        className="w-3.5 h-3.5 rounded-full border border-white/40"
+                        style={{ backgroundColor: col.hex }}
+                      />
+                      <span>{col.name} ×</span>
+                    </button>
+                  ))}
+              </div>
+
+              {/* Add any custom color (e.g. Light Baby Pink, Lavender, Mint) */}
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-1">
+                <input
+                  type="color"
+                  value={customColorHex}
+                  onChange={(e) => setCustomColorHex(e.target.value)}
+                  className="w-9 h-9 rounded-lg border border-neutral-200 cursor-pointer shrink-0 bg-white p-0.5"
+                  title="Pick custom color shade"
+                />
+                <input
+                  type="text"
+                  value={customColorName}
+                  onChange={(e) => setCustomColorName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddCustomColor();
+                    }
+                  }}
+                  placeholder="Optional custom color name (e.g. Light Baby Pink)"
+                  className="flex-1 bg-white border border-neutral-200 rounded-xl px-3 py-2 text-xs text-[#171717] focus:outline-none focus:border-[#111111]"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddCustomColor}
+                  className="px-3.5 py-2 bg-white border border-neutral-300 hover:border-[#111111] text-[#111111] text-xs font-bold uppercase rounded-xl shrink-0"
+                >
+                  + Add
+                </button>
               </div>
             </div>
           </div>
